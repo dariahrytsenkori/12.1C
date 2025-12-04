@@ -1,0 +1,87 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <ctype.h>
+#include <Windows.h>
+
+// функція формує файл, записуючи введені символи
+void CreateFile(const char* filename) {
+    FILE* f = fopen(filename, "w");
+    if (!f) {
+        printf("Помилка відкриття файлу %s\n", filename);
+        return;
+    }
+
+    printf("Введіть символи (закінчіть введення символом #):\n");
+    char c;
+    while ((c = getchar()) != '#') {
+        fputc(c, f);
+    }
+
+    fclose(f);
+}
+
+// функція копіює латинські букви в інший файл
+void CopyLatinLetters(const char* source, const char* target) {
+    FILE* f1 = fopen(source, "r");
+    FILE* f2 = fopen(target, "w");
+
+    if (!f1 || !f2) {
+        printf("Помилка відкриття файлів.\n");
+        if (f1) fclose(f1);
+        if (f2) fclose(f2);
+        return;
+    }
+
+    char c;
+    while ((c = fgetc(f1)) != EOF) {
+        if (isalpha((unsigned char)c) && ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))) {
+            fputc(c, f2);
+        }
+    }
+
+    fclose(f1);
+    fclose(f2);
+}
+
+// функція виводить вміст файлу
+void PrintFile(const char* filename) {
+    FILE* f = fopen(filename, "r");
+    if (!f) {
+        printf("Не вдалося відкрити файл %s\n", filename);
+        return;
+    }
+
+    printf("\nВміст файлу %s:\n", filename);
+
+    char c;
+    while ((c = fgetc(f)) != EOF) {
+        putchar(c);
+    }
+
+    printf("\n");
+
+    fclose(f);
+}
+
+int main() {
+    SetConsoleOutputCP(1251);
+    SetConsoleCP(1251);
+
+    char sourceName[100];
+    char resultName[100];
+
+    printf("Введіть ім'я вхідного файлу: ");
+    scanf("%s", sourceName);
+    getchar(); // очищення буфера
+
+    CreateFile(sourceName);
+
+    printf("Введіть ім'я результуючого файлу: ");
+    scanf("%s", resultName);
+
+    CopyLatinLetters(sourceName, resultName);
+
+    PrintFile(resultName);
+
+    return 0;
+}
